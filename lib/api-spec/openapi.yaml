@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: UK Property Investment Intelligence Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: properties
+    description: Property management
+  - name: analysis
+    description: Property analysis engine
+  - name: financial
+    description: Financial calculations
+  - name: comparables
+    description: Comparable properties
+  - name: postcode
+    description: Postcode analytics
+  - name: scoring
+    description: Investment scoring
+  - name: scenarios
+    description: Scenario analysis
+  - name: market
+    description: Market data and rates
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +40,460 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List saved properties
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [createdAt, price, yield, score]
+            default: createdAt
+        - name: sortDir
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyListResponse"
+
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Save a property
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyBody"
+      responses:
+        "201":
+          description: Property created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/summary:
+    get:
+      operationId: getPortfolioSummary
+      tags: [properties]
+      summary: Get portfolio summary metrics
+      responses:
+        "200":
+          description: Portfolio summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a property with its analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      operationId: updateProperty
+      tags: [properties]
+      summary: Update a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePropertyBody"
+      responses:
+        "200":
+          description: Updated property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /analyse:
+    post:
+      operationId: analyseProperty
+      tags: [analysis]
+      summary: Run full property analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalysePropertyBody"
+      responses:
+        "200":
+          description: Full analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+
+  /financial/calculate:
+    post:
+      operationId: calculateFinancials
+      tags: [financial]
+      summary: Calculate all financial metrics for a property
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialCalculationInput"
+      responses:
+        "200":
+          description: Financial metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialMetrics"
+
+  /financial/stamp-duty:
+    post:
+      operationId: calculateStampDuty
+      tags: [financial]
+      summary: Calculate UK SDLT (Stamp Duty Land Tax)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StampDutyInput"
+      responses:
+        "200":
+          description: Stamp duty calculation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StampDutyResult"
+
+  /financial/mortgage:
+    post:
+      operationId: calculateMortgage
+      tags: [financial]
+      summary: Calculate mortgage details and amortization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MortgageInput"
+      responses:
+        "200":
+          description: Mortgage calculation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MortgageResult"
+
+  /comparables:
+    get:
+      operationId: getComparables
+      tags: [comparables]
+      summary: Get comparable sold properties by postcode
+      parameters:
+        - name: postcode
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: propertyType
+          in: query
+          schema:
+            type: string
+            enum: [detached, semi-detached, terraced, flat, all]
+            default: all
+        - name: radius
+          in: query
+          schema:
+            type: number
+            default: 0.5
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 12
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Comparable properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparablesResponse"
+
+  /comparables/rental:
+    get:
+      operationId: getRentalComparables
+      tags: [comparables]
+      summary: Get rental comparable properties
+      parameters:
+        - name: postcode
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: bedrooms
+          in: query
+          schema:
+            type: integer
+        - name: propertyType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Rental comparables
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RentalComparablesResponse"
+
+  /postcode/{postcode}/analytics:
+    get:
+      operationId: getPostcodeAnalytics
+      tags: [postcode]
+      summary: Get postcode intelligence and analytics
+      parameters:
+        - name: postcode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Postcode analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostcodeAnalytics"
+
+  /postcode/{postcode}/hpi:
+    get:
+      operationId: getPostcodeHPI
+      tags: [postcode]
+      summary: Get house price index history for a postcode area
+      parameters:
+        - name: postcode
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: years
+          in: query
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: HPI data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HPIResponse"
+
+  /scoring:
+    post:
+      operationId: scoreProperty
+      tags: [scoring]
+      summary: Generate investment scores for a property
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoringInput"
+      responses:
+        "200":
+          description: Investment scores
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoringResult"
+
+  /scenarios:
+    post:
+      operationId: runScenarioAnalysis
+      tags: [scenarios]
+      summary: Run optimistic/realistic/worst-case scenario analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioInput"
+      responses:
+        "200":
+          description: Scenario analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioResult"
+
+  /scenarios/saved:
+    get:
+      operationId: listSavedScenarios
+      tags: [scenarios]
+      summary: List all saved scenarios
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Saved scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedScenario"
+
+    post:
+      operationId: saveScenario
+      tags: [scenarios]
+      summary: Save a scenario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveScenarioBody"
+      responses:
+        "201":
+          description: Saved scenario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedScenario"
+
+  /market/rates:
+    get:
+      operationId: getMortgageRates
+      tags: [market]
+      summary: Get current UK mortgage rates
+      parameters:
+        - name: ltv
+          in: query
+          schema:
+            type: integer
+            description: Loan-to-value percentage (e.g. 75)
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [fixed, variable, tracker, all]
+            default: all
+      responses:
+        "200":
+          description: Mortgage rates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MortgageRatesResponse"
+
+  /market/epc:
+    get:
+      operationId: getEPCData
+      tags: [market]
+      summary: Get EPC rating data for an address or postcode
+      parameters:
+        - name: postcode
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: address
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: EPC data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EPCResponse"
+
+  /market/overview:
+    get:
+      operationId: getMarketOverview
+      tags: [market]
+      summary: Get UK property market overview stats
+      responses:
+        "200":
+          description: Market overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketOverview"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +501,1170 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error, message]
+
+    Property:
+      type: object
+      properties:
+        id:
+          type: integer
+        address:
+          type: string
+        postcode:
+          type: string
+        propertyType:
+          type: string
+          enum: [detached, semi-detached, terraced, flat, other]
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        purchasePrice:
+          type: number
+        estimatedValue:
+          type: number
+        estimatedRent:
+          type: number
+        epcRating:
+          type: string
+        tenure:
+          type: string
+          enum: [freehold, leasehold]
+        leaseYearsRemaining:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        investmentScore:
+          type: number
+          nullable: true
+        grossYield:
+          type: number
+          nullable: true
+        netYield:
+          type: number
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - address
+        - postcode
+        - propertyType
+        - bedrooms
+        - purchasePrice
+        - createdAt
+        - updatedAt
+
+    PropertyDetail:
+      type: object
+      properties:
+        property:
+          $ref: "#/components/schemas/Property"
+        analysis:
+          $ref: "#/components/schemas/AnalysisResult"
+          nullable: true
+        scenarios:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedScenario"
+      required: [property]
+
+    PropertyListResponse:
+      type: object
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [properties, total, page, limit]
+
+    PortfolioSummary:
+      type: object
+      properties:
+        totalProperties:
+          type: integer
+        totalValue:
+          type: number
+        totalInvestment:
+          type: number
+        averageYield:
+          type: number
+        averageScore:
+          type: number
+        monthlyRentalIncome:
+          type: number
+        topPerformers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+        recentlyAdded:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+        yieldDistribution:
+          type: array
+          items:
+            type: object
+            properties:
+              range:
+                type: string
+              count:
+                type: integer
+            required: [range, count]
+      required:
+        - totalProperties
+        - totalValue
+        - totalInvestment
+        - averageYield
+        - averageScore
+        - monthlyRentalIncome
+        - topPerformers
+        - recentlyAdded
+        - yieldDistribution
+
+    CreatePropertyBody:
+      type: object
+      properties:
+        address:
+          type: string
+        postcode:
+          type: string
+        propertyType:
+          type: string
+          enum: [detached, semi-detached, terraced, flat, other]
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        purchasePrice:
+          type: number
+        estimatedValue:
+          type: number
+        estimatedRent:
+          type: number
+        epcRating:
+          type: string
+        tenure:
+          type: string
+          enum: [freehold, leasehold]
+        leaseYearsRemaining:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [address, postcode, propertyType, bedrooms, purchasePrice]
+
+    UpdatePropertyBody:
+      type: object
+      properties:
+        address:
+          type: string
+        postcode:
+          type: string
+        propertyType:
+          type: string
+          enum: [detached, semi-detached, terraced, flat, other]
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        purchasePrice:
+          type: number
+        estimatedValue:
+          type: number
+        estimatedRent:
+          type: number
+        epcRating:
+          type: string
+        tenure:
+          type: string
+          enum: [freehold, leasehold]
+        leaseYearsRemaining:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    AnalysePropertyBody:
+      type: object
+      properties:
+        address:
+          type: string
+        postcode:
+          type: string
+        propertyType:
+          type: string
+          enum: [detached, semi-detached, terraced, flat, other]
+        bedrooms:
+          type: integer
+        purchasePrice:
+          type: number
+        estimatedValue:
+          type: number
+        estimatedRent:
+          type: number
+        deposit:
+          type: number
+        mortgageRate:
+          type: number
+        mortgageTerm:
+          type: integer
+        isFirstTimeBuyer:
+          type: boolean
+        isAdditionalProperty:
+          type: boolean
+        tenure:
+          type: string
+          enum: [freehold, leasehold]
+        epcRating:
+          type: string
+        savePropertyId:
+          type: integer
+          nullable: true
+      required: [address, postcode, propertyType, bedrooms, purchasePrice]
+
+    AnalysisResult:
+      type: object
+      properties:
+        financial:
+          $ref: "#/components/schemas/FinancialMetrics"
+        scoring:
+          $ref: "#/components/schemas/ScoringResult"
+        comparables:
+          $ref: "#/components/schemas/ComparablesResponse"
+        rentalComparables:
+          $ref: "#/components/schemas/RentalComparablesResponse"
+        postcodeAnalytics:
+          $ref: "#/components/schemas/PostcodeAnalytics"
+        epc:
+          $ref: "#/components/schemas/EPCResponse"
+          nullable: true
+        scenarios:
+          $ref: "#/components/schemas/ScenarioResult"
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+        analysedAt:
+          type: string
+          format: date-time
+      required:
+        - financial
+        - scoring
+        - comparables
+        - rentalComparables
+        - postcodeAnalytics
+        - scenarios
+        - recommendations
+        - analysedAt
+
+    FinancialCalculationInput:
+      type: object
+      properties:
+        purchasePrice:
+          type: number
+        estimatedValue:
+          type: number
+        monthlyRent:
+          type: number
+        deposit:
+          type: number
+        mortgageRate:
+          type: number
+        mortgageTerm:
+          type: integer
+          default: 25
+        isFirstTimeBuyer:
+          type: boolean
+          default: false
+        isAdditionalProperty:
+          type: boolean
+          default: true
+        annualMaintenancePercent:
+          type: number
+          default: 1.0
+        managementFeePercent:
+          type: number
+          default: 10.0
+        annualInsurance:
+          type: number
+          default: 800
+        voidPeriodWeeks:
+          type: number
+          default: 2
+      required: [purchasePrice, monthlyRent]
+
+    FinancialMetrics:
+      type: object
+      properties:
+        purchasePrice:
+          type: number
+        stampDuty:
+          type: number
+        totalAcquisitionCost:
+          type: number
+        deposit:
+          type: number
+        loanAmount:
+          type: number
+        ltv:
+          type: number
+        monthlyRent:
+          type: number
+        annualRent:
+          type: number
+        grossYield:
+          type: number
+        monthlyMortgagePayment:
+          type: number
+        annualMortgageCost:
+          type: number
+        annualMaintenanceCost:
+          type: number
+        annualManagementFee:
+          type: number
+        annualInsurance:
+          type: number
+        annualVoidCost:
+          type: number
+        totalAnnualCosts:
+          type: number
+        netAnnualIncome:
+          type: number
+        netYield:
+          type: number
+        monthlyCashFlow:
+          type: number
+        annualCashFlow:
+          type: number
+        cashOnCashReturn:
+          type: number
+        roi:
+          type: number
+        breakEvenOccupancy:
+          type: number
+        paybackPeriodYears:
+          type: number
+        equityAfter5Years:
+          type: number
+        equityAfter10Years:
+          type: number
+        appreciationScenario5yr:
+          type: number
+        appreciationScenario10yr:
+          type: number
+      required:
+        - purchasePrice
+        - stampDuty
+        - totalAcquisitionCost
+        - monthlyRent
+        - annualRent
+        - grossYield
+        - netYield
+        - monthlyCashFlow
+        - annualCashFlow
+        - cashOnCashReturn
+        - roi
+        - breakEvenOccupancy
+        - totalAnnualCosts
+        - netAnnualIncome
+
+    StampDutyInput:
+      type: object
+      properties:
+        price:
+          type: number
+        isFirstTimeBuyer:
+          type: boolean
+          default: false
+        isAdditionalProperty:
+          type: boolean
+          default: true
+        isCompany:
+          type: boolean
+          default: false
+      required: [price]
+
+    StampDutyResult:
+      type: object
+      properties:
+        price:
+          type: number
+        totalSDLT:
+          type: number
+          description: Total stamp duty land tax
+        effectiveRate:
+          type: number
+        bands:
+          type: array
+          items:
+            type: object
+            properties:
+              from:
+                type: number
+              to:
+                type: number
+                nullable: true
+              rate:
+                type: number
+              tax:
+                type: number
+              label:
+                type: string
+            required: [from, rate, tax, label]
+        surchargeApplied:
+          type: boolean
+        surchargeAmount:
+          type: number
+        breakdown:
+          type: string
+      required: [price, totalSDLT, effectiveRate, bands, surchargeApplied, surchargeAmount, breakdown]
+
+    MortgageInput:
+      type: object
+      properties:
+        propertyValue:
+          type: number
+        deposit:
+          type: number
+        annualRate:
+          type: number
+        termYears:
+          type: integer
+          default: 25
+        repaymentType:
+          type: string
+          enum: [repayment, interest-only]
+          default: repayment
+      required: [propertyValue, deposit, annualRate]
+
+    MortgageResult:
+      type: object
+      properties:
+        loanAmount:
+          type: number
+        ltv:
+          type: number
+        annualRate:
+          type: number
+        termYears:
+          type: integer
+        repaymentType:
+          type: string
+        monthlyPayment:
+          type: number
+        totalRepaid:
+          type: number
+        totalInterest:
+          type: number
+        stressTestMonthlyPayment:
+          type: number
+          description: Monthly payment at stress rate (rate + 3%)
+        stressTestPassesAtRent:
+          type: boolean
+          nullable: true
+        amortizationSchedule:
+          type: array
+          items:
+            type: object
+            properties:
+              year:
+                type: integer
+              balanceStart:
+                type: number
+              annualPayment:
+                type: number
+              annualInterest:
+                type: number
+              annualPrincipal:
+                type: number
+              balanceEnd:
+                type: number
+            required: [year, balanceStart, annualPayment, annualInterest, annualPrincipal, balanceEnd]
+      required:
+        - loanAmount
+        - ltv
+        - annualRate
+        - termYears
+        - repaymentType
+        - monthlyPayment
+        - totalRepaid
+        - totalInterest
+        - stressTestMonthlyPayment
+        - amortizationSchedule
+
+    ComparablesResponse:
+      type: object
+      properties:
+        postcode:
+          type: string
+        comparables:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparableProperty"
+        summary:
+          $ref: "#/components/schemas/ComparablesSummary"
+        dataSource:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+      required: [postcode, comparables, summary, dataSource, lastUpdated]
+
+    ComparableProperty:
+      type: object
+      properties:
+        address:
+          type: string
+        postcode:
+          type: string
+        propertyType:
+          type: string
+        bedrooms:
+          type: integer
+          nullable: true
+        soldPrice:
+          type: number
+        soldDate:
+          type: string
+        pricePerSqFt:
+          type: number
+          nullable: true
+        newBuild:
+          type: boolean
+        tenure:
+          type: string
+          nullable: true
+        distance:
+          type: number
+          nullable: true
+          description: Distance in miles
+      required: [address, postcode, propertyType, soldPrice, soldDate, newBuild]
+
+    ComparablesSummary:
+      type: object
+      properties:
+        count:
+          type: integer
+        averagePrice:
+          type: number
+        medianPrice:
+          type: number
+        minPrice:
+          type: number
+        maxPrice:
+          type: number
+        averagePricePerSqFt:
+          type: number
+          nullable: true
+        priceChangePercent12m:
+          type: number
+          nullable: true
+        marketTrend:
+          type: string
+          enum: [rising, stable, falling, insufficient-data]
+      required:
+        - count
+        - averagePrice
+        - medianPrice
+        - minPrice
+        - maxPrice
+        - marketTrend
+
+    RentalComparablesResponse:
+      type: object
+      properties:
+        postcode:
+          type: string
+        bedrooms:
+          type: integer
+          nullable: true
+        rentalComparables:
+          type: array
+          items:
+            $ref: "#/components/schemas/RentalProperty"
+        summary:
+          $ref: "#/components/schemas/RentalSummary"
+        dataSource:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+      required: [postcode, rentalComparables, summary, dataSource, lastUpdated]
+
+    RentalProperty:
+      type: object
+      properties:
+        address:
+          type: string
+          nullable: true
+        postcode:
+          type: string
+        propertyType:
+          type: string
+          nullable: true
+        bedrooms:
+          type: integer
+          nullable: true
+        monthlyRent:
+          type: number
+        rentPerRoom:
+          type: number
+          nullable: true
+        furnished:
+          type: boolean
+          nullable: true
+        available:
+          type: string
+          nullable: true
+        distance:
+          type: number
+          nullable: true
+      required: [postcode, monthlyRent]
+
+    RentalSummary:
+      type: object
+      properties:
+        count:
+          type: integer
+        averageRent:
+          type: number
+        medianRent:
+          type: number
+        minRent:
+          type: number
+        maxRent:
+          type: number
+        averageRentPerRoom:
+          type: number
+          nullable: true
+        impliedYieldAtAskingPrice:
+          type: number
+          nullable: true
+        demandIndicator:
+          type: string
+          enum: [high, medium, low, unknown]
+      required: [count, averageRent, medianRent, minRent, maxRent, demandIndicator]
+
+    PostcodeAnalytics:
+      type: object
+      properties:
+        postcode:
+          type: string
+        district:
+          type: string
+        region:
+          type: string
+        averagePropertyPrice:
+          type: number
+        averageRentalYield:
+          type: number
+        priceGrowth1yr:
+          type: number
+        priceGrowth5yr:
+          type: number
+        priceGrowth10yr:
+          type: number
+        averageMonthlyRent:
+          type: number
+        rentalDemandScore:
+          type: number
+          description: 0-100
+        transactionVolume12m:
+          type: integer
+        liquidityScore:
+          type: number
+          description: 0-100
+        affordabilityRatio:
+          type: number
+          description: Price to local earnings ratio
+        investmentGrade:
+          type: string
+          enum: [A, B, C, D, F]
+        keyInsights:
+          type: array
+          items:
+            type: string
+        dataSource:
+          type: string
+      required:
+        - postcode
+        - district
+        - region
+        - averagePropertyPrice
+        - averageRentalYield
+        - priceGrowth1yr
+        - priceGrowth5yr
+        - priceGrowth10yr
+        - averageMonthlyRent
+        - rentalDemandScore
+        - transactionVolume12m
+        - liquidityScore
+        - affordabilityRatio
+        - investmentGrade
+        - keyInsights
+        - dataSource
+
+    HPIResponse:
+      type: object
+      properties:
+        postcode:
+          type: string
+        district:
+          type: string
+        dataPoints:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              averagePrice:
+                type: number
+              indexValue:
+                type: number
+              annualChange:
+                type: number
+            required: [date, averagePrice, indexValue, annualChange]
+        propertyTypeBreakdown:
+          type: object
+          properties:
+            detached:
+              type: number
+            semiDetached:
+              type: number
+            terraced:
+              type: number
+            flat:
+              type: number
+          nullable: true
+        dataSource:
+          type: string
+      required: [postcode, district, dataPoints, dataSource]
+
+    ScoringInput:
+      type: object
+      properties:
+        purchasePrice:
+          type: number
+        estimatedValue:
+          type: number
+        monthlyRent:
+          type: number
+        grossYield:
+          type: number
+        netYield:
+          type: number
+        cashOnCashReturn:
+          type: number
+        monthlyCashFlow:
+          type: number
+        ltv:
+          type: number
+        postcode:
+          type: string
+        propertyType:
+          type: string
+        bedrooms:
+          type: integer
+        epcRating:
+          type: string
+          nullable: true
+        priceGrowth5yr:
+          type: number
+          nullable: true
+        rentalDemandScore:
+          type: number
+          nullable: true
+        comparablesSummary:
+          $ref: "#/components/schemas/ComparablesSummary"
+          nullable: true
+        rentalSummary:
+          $ref: "#/components/schemas/RentalSummary"
+          nullable: true
+      required:
+        - purchasePrice
+        - monthlyRent
+        - grossYield
+        - netYield
+        - cashOnCashReturn
+        - monthlyCashFlow
+        - postcode
+        - propertyType
+        - bedrooms
+
+    ScoringResult:
+      type: object
+      properties:
+        overallScore:
+          type: number
+          description: 0-100
+        investmentScore:
+          type: number
+          description: 0-100
+        opportunityScore:
+          type: number
+          description: 0-100
+        riskScore:
+          type: number
+          description: 0-100 (higher = more risk)
+        confidenceScore:
+          type: number
+          description: 0-100
+        grade:
+          type: string
+          enum: [A+, A, B+, B, C+, C, D, F]
+        components:
+          type: object
+          properties:
+            yieldQuality:
+              type: number
+            cashFlowStrength:
+              type: number
+            financingRisk:
+              type: number
+            locationGrowth:
+              type: number
+            rentalDemand:
+              type: number
+            affordabilityRatio:
+              type: number
+            downsideExposure:
+              type: number
+          required:
+            - yieldQuality
+            - cashFlowStrength
+            - financingRisk
+            - locationGrowth
+            - rentalDemand
+            - affordabilityRatio
+            - downsideExposure
+        explanation:
+          type: array
+          items:
+            type: string
+      required:
+        - overallScore
+        - investmentScore
+        - opportunityScore
+        - riskScore
+        - confidenceScore
+        - grade
+        - components
+        - explanation
+
+    ScenarioInput:
+      type: object
+      properties:
+        purchasePrice:
+          type: number
+        deposit:
+          type: number
+        monthlyRent:
+          type: number
+        mortgageRate:
+          type: number
+        mortgageTerm:
+          type: integer
+        currentMonthlyCashFlow:
+          type: number
+        isAdditionalProperty:
+          type: boolean
+          default: true
+      required:
+        - purchasePrice
+        - deposit
+        - monthlyRent
+        - mortgageRate
+        - mortgageTerm
+
+    ScenarioResult:
+      type: object
+      properties:
+        optimistic:
+          $ref: "#/components/schemas/Scenario"
+        realistic:
+          $ref: "#/components/schemas/Scenario"
+        pessimistic:
+          $ref: "#/components/schemas/Scenario"
+      required: [optimistic, realistic, pessimistic]
+
+    Scenario:
+      type: object
+      properties:
+        label:
+          type: string
+        assumptions:
+          type: object
+          properties:
+            rentChange:
+              type: number
+              description: Percentage change in rent
+            interestRateChange:
+              type: number
+              description: Change in interest rate (pp)
+            voidWeeks:
+              type: number
+            appreciationRate:
+              type: number
+              description: Annual appreciation rate %
+            maintenanceCostMultiplier:
+              type: number
+          required:
+            - rentChange
+            - interestRateChange
+            - voidWeeks
+            - appreciationRate
+            - maintenanceCostMultiplier
+        outputs:
+          type: object
+          properties:
+            monthlyRent:
+              type: number
+            monthlyCashFlow:
+              type: number
+            annualCashFlow:
+              type: number
+            netYield:
+              type: number
+            cashOnCashReturn:
+              type: number
+            equityAfter5yr:
+              type: number
+            equityAfter10yr:
+              type: number
+            totalReturnAfter10yr:
+              type: number
+          required:
+            - monthlyRent
+            - monthlyCashFlow
+            - annualCashFlow
+            - netYield
+            - cashOnCashReturn
+            - equityAfter5yr
+            - equityAfter10yr
+            - totalReturnAfter10yr
+        viabilityRating:
+          type: string
+          enum: [excellent, good, marginal, poor, non-viable]
+        warnings:
+          type: array
+          items:
+            type: string
+      required: [label, assumptions, outputs, viabilityRating, warnings]
+
+    SavedScenario:
+      type: object
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        scenarioType:
+          type: string
+          enum: [optimistic, realistic, pessimistic, custom]
+        input:
+          $ref: "#/components/schemas/ScenarioInput"
+        result:
+          $ref: "#/components/schemas/ScenarioResult"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, scenarioType, input, result, createdAt]
+
+    SaveScenarioBody:
+      type: object
+      properties:
+        propertyId:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        scenarioType:
+          type: string
+          enum: [optimistic, realistic, pessimistic, custom]
+        input:
+          $ref: "#/components/schemas/ScenarioInput"
+        result:
+          $ref: "#/components/schemas/ScenarioResult"
+      required: [name, scenarioType, input, result]
+
+    MortgageRatesResponse:
+      type: object
+      properties:
+        rates:
+          type: array
+          items:
+            $ref: "#/components/schemas/MortgageRate"
+        bankOfEnglandBaseRate:
+          type: number
+        lastUpdated:
+          type: string
+          format: date-time
+        dataSource:
+          type: string
+      required: [rates, bankOfEnglandBaseRate, lastUpdated, dataSource]
+
+    MortgageRate:
+      type: object
+      properties:
+        lender:
+          type: string
+        product:
+          type: string
+        type:
+          type: string
+          enum: [fixed, variable, tracker, discount]
+        fixedPeriodYears:
+          type: integer
+          nullable: true
+        rate:
+          type: number
+        apr:
+          type: number
+        ltv:
+          type: integer
+          description: Maximum LTV %
+        fee:
+          type: number
+        monthlyPaymentExample:
+          type: number
+          nullable: true
+      required: [lender, product, type, rate, apr, ltv, fee]
+
+    EPCResponse:
+      type: object
+      properties:
+        address:
+          type: string
+          nullable: true
+        postcode:
+          type: string
+        rating:
+          type: string
+          nullable: true
+          description: A-G EPC rating
+        score:
+          type: integer
+          nullable: true
+        expiryDate:
+          type: string
+          nullable: true
+        propertyType:
+          type: string
+          nullable: true
+        heatingCostCurrent:
+          type: number
+          nullable: true
+        heatingCostPotential:
+          type: number
+          nullable: true
+        energyEfficiencyCurrent:
+          type: integer
+          nullable: true
+        energyEfficiencyPotential:
+          type: integer
+          nullable: true
+        environmentalImpactCurrent:
+          type: integer
+          nullable: true
+        recommendations:
+          type: array
+          items:
+            type: string
+        dataSource:
+          type: string
+      required: [postcode, dataSource]
+
+    MarketOverview:
+      type: object
+      properties:
+        ukAveragePrice:
+          type: number
+        ukAnnualGrowth:
+          type: number
+        bankBaseRate:
+          type: number
+        averageMortgageRate:
+          type: number
+        averageRentalYield:
+          type: number
+        nationalTransactionVolume:
+          type: integer
+        hpiIndex:
+          type: number
+        regionalBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              region:
+                type: string
+              averagePrice:
+                type: number
+              annualGrowth:
+                type: number
+              averageYield:
+                type: number
+            required: [region, averagePrice, annualGrowth, averageYield]
+        lastUpdated:
+          type: string
+          format: date-time
+        dataSource:
+          type: string
+      required:
+        - ukAveragePrice
+        - ukAnnualGrowth
+        - bankBaseRate
+        - averageMortgageRate
+        - averageRentalYield
+        - regionalBreakdown
+        - lastUpdated
+        - dataSource
+
+    Recommendation:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [positive, warning, risk, opportunity, info]
+        title:
+          type: string
+        detail:
+          type: string
+        metric:
+          type: string
+          nullable: true
+        metricValue:
+          type: string
+          nullable: true
+        priority:
+          type: integer
+          description: 1=highest priority
+      required: [type, title, detail, priority]

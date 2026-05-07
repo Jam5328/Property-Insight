@@ -1,0 +1,392 @@
+You are a senior prop-tech backend architect and staff-level full-stack engineer.
+
+IMPORTANT:
+Do NOT redesign or rebuild the frontend UI.
+Do NOT remove existing features.
+Do NOT significantly alter the current user experience or layout.
+Preserve the existing frontend design, pages, flows, and components wherever possible.
+
+The goal is NOT to create a new app.
+
+The goal is to transform the EXISTING app into a production-grade UK property investment intelligence platform by building a powerful backend and data architecture behind the current frontend.
+
+The current frontend should remain the presentation layer.
+
+Upgrade the backend architecture so the app can compete technically with UK property analytics platforms like:
+
+* PropertyData
+* Rightmove Analytics
+* Lendlord
+
+Focus on:
+
+* backend intelligence
+* data quality
+* financial reliability
+* scalability
+* UK-specific property analysis
+
+Inspect the current project structure and identify:
+
+* current backend architecture
+* frontend-owned calculations
+* duplicated business logic
+* missing API abstraction
+* missing caching
+* missing data normalization
+* weak financial validation
+
+Do NOT rewrite working frontend functionality unnecessarily.
+
+Create backend service architecture:
+
+/services/financialEngine
+/services/propertyData
+/services/comparables
+/services/postcodeAnalytics
+/services/investmentScoring
+/services/scenarioAnalysis
+/services/mortgageAnalysis
+
+Refactor all critical calculations into backend services.
+
+Frontend responsibilities should only be:
+
+* user input
+* displaying analysis
+* rendering charts/cards
+
+Backend responsibilities should include:
+
+* calculations
+* scoring
+* market analysis
+* data aggregation
+* validation
+* recommendation generation
+
+Prepare production-ready integrations and abstraction layers for:
+
+* HM Land Registry sold price data
+* UK House Price Index
+* EPC datasets
+* UK mortgage rate APIs
+* rental comparable datasets
+* postcode-level analytics
+* ONS housing statistics
+
+Implement:
+
+* normalized data models
+* API service layer
+* retry handling
+* fallback handling
+* caching layer
+* rate limiting
+
+DO NOT hallucinate unavailable APIs or fake data.
+
+If live integrations cannot be completed immediately:
+
+* prepare the architecture cleanly
+* stub integrations safely
+* document expected providers
+
+Implement validated reusable calculation services for:
+
+* ROI
+* rental yield
+* net yield
+* cash-on-cash return
+* Stamp Duty
+* mortgage amortization
+* financing stress testing
+* break-even occupancy
+* maintenance assumptions
+* void period modelling
+* appreciation scenarios
+* downside-risk calculations
+
+Requirements:
+
+* prevent NaN outputs
+* validate impossible values
+* centralize formulas
+* unit-test calculations
+* use UK-specific assumptions
+
+All formulas must be reusable backend utilities.
+
+Create backend-driven scoring systems using:
+
+* yield quality
+* cash flow strength
+* financing risk
+* postcode growth
+* rental demand
+* affordability ratios
+* comparable sales
+* downside exposure
+
+Generate:
+
+* investment score
+* opportunity score
+* risk score
+* confidence score
+
+Recommendations must:
+
+* be explainable
+* reference calculations
+* avoid fake certainty
+
+Build backend support for:
+
+* nearby sold property analysis
+* local rental comparisons
+* postcode growth trends
+* area performance metrics
+* overvalued/undervalued indicators
+
+Ensure comparables are:
+
+* normalized
+* filterable
+* reusable by frontend components
+
+Implement:
+
+* optimistic scenario
+* realistic scenario
+* worst-case scenario
+
+Model:
+
+* interest-rate increases
+* rent reductions
+* vacancy periods
+* maintenance spikes
+* appreciation changes
+
+Expose results through backend APIs.
+
+Implement:
+
+* API caching
+* structured logging
+* database indexing
+* optimized queries
+* rate limiting
+* environment validation
+* production error handling
+
+Ensure backend is scalable and maintainable.
+
+Design production-grade schemas for:
+
+* properties
+* property analysis
+* saved scenarios
+* postcode metrics
+* comparable sales
+* cached market data
+* scoring results
+
+Use proper indexing and relational structure.
+
+Prepare production deployment stack using:
+
+Frontend:
+
+* existing React/Vite frontend
+
+Backend:
+
+* Express or scalable Node API architecture
+
+Database:
+
+* PostgreSQL or Supabase
+
+Deployment:
+
+* Vercel frontend
+* Railway/Supabase backend
+
+Ensure:
+
+* npm run dev works
+* npm run build works
+* environment variables are validated
+* production build succeeds
+* backend APIs are documented
+
+Before finalizing:
+
+* test all calculations
+* validate UK assumptions
+* test edge cases
+* remove dead backend code
+* eliminate duplicated logic
+* remove unnecessary dependencies
+* verify frontend compatibility
+* ensure no frontend regressions
+
+Provide:
+
+1. backend architecture summary
+2. new backend services added
+3. financial engine summary
+4. scoring engine summary
+5. UK data integrations prepared
+6. scalability improvements
+7. deployment readiness report
+8. remaining limitations before full production scale
+
+ 
+
+LIVE UK DATA INTEGRATIONS (REQUIRED)
+
+Implement FULLY WORKING integrations for real UK property and financial datasets.
+
+Do NOT create mock APIs or placeholder implementations.
+
+Create production-ready integration services with:
+
+* secure environment variable handling
+* validation
+* retry logic
+* caching
+* structured error handling
+* response normalization
+* API usage logging
+
+Implement working backend services for:
+
+1. EPC DATA
+
+* integrate official UK EPC API datasets
+* fetch:
+
+  * EPC rating
+  * expiry
+  * heating costs
+  * energy efficiency
+  * environmental impact
+* normalize EPC data into reusable property models
+
+2. HM LAND REGISTRY
+
+* integrate HM Land Registry sold-price datasets
+* fetch:
+
+  * sold prices
+  * sale dates
+  * property type
+  * postcode sales history
+* implement comparable property lookup
+* support postcode and radius-based searches
+
+3. RIGHTMOVE DATA LAYER
+
+* implement robust Rightmove data ingestion layer
+* if official API unavailable:
+
+  * implement compliant scraping architecture
+  * abstract scraper into isolated service layer
+  * add anti-failure handling and rate limiting
+* extract:
+
+  * listing prices
+  * property metadata
+  * listing history
+  * nearby listings
+  * rental listings
+  * market trends
+
+4. RENTAL COMPARABLES
+
+* build rental comparable aggregation service
+* support:
+
+  * average local rent
+  * rent per bedroom
+  * yield comparison
+  * demand indicators
+
+5. UK MORTGAGE RATE DATA
+
+* integrate UK mortgage rate feeds
+* support:
+
+  * fixed rates
+  * variable rates
+  * stress-testing assumptions
+  * financing scenario modelling
+
+6. POSTCODE ANALYTICS
+
+* create postcode intelligence service
+* aggregate:
+
+  * historical appreciation
+  * yield trends
+  * rental demand
+  * affordability
+  * transaction volume
+  * market liquidity
+
+7. DATA NORMALIZATION LAYER
+   Create reusable normalized property models.
+
+Normalize:
+
+* addresses
+* postcodes
+* property types
+* prices
+* bedroom counts
+* rental values
+
+Ensure all frontend components consume normalized backend data only.
+
+8. CACHE & PERFORMANCE
+   Implement:
+
+* Redis-compatible caching architecture
+* stale cache invalidation
+* query optimization
+* API response caching
+* background refresh strategies
+
+Prevent repeated expensive API calls.
+
+9. VALIDATION & TRUST
+   Before displaying external data:
+
+* validate values
+* detect anomalies
+* prevent impossible outputs
+* handle missing/incomplete data gracefully
+
+10. API SECURITY
+
+* never expose API keys to frontend
+* store all secrets securely in backend env variables
+* validate environment configuration at startup
+* implement request throttling and abuse protection
+
+11. DOCUMENTATION
+    Document:
+
+* required API keys
+* expected rate limits
+* data providers
+* setup instructions
+* fallback behaviour
+* known limitations
+
+The backend should function as a real UK property intelligence engine — not a demo calculator.
+
+  

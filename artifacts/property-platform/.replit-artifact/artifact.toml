@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "UK Property Investment Platform"
+version = "1.0.0"
+id = "artifacts/property-platform"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22232
+
+[services.development]
+run = "pnpm --filter @workspace/property-platform run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/property-platform", "run", "build" ]
+publicDir = "artifacts/property-platform/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22232"
+BASE_PATH = "/"
